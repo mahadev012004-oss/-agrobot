@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AgroBot Controller</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+ font-family:Arial;
+ text-align:center;
+ background:#111;
+ color:white;
+}
+button{
+ padding:15px 25px;
+ margin:10px;
+ font-size:18px;
+ border:none;
+ border-radius:8px;
+ background:#333;
+ color:white;
+}
+button:active{background:#555;}
+</style>
+</head>
+
+<body>
+
+<h2>AgroBot Web Controller</h2>
+
+<h3>Battery: <span id="battery">--</span></h3>
+<h3>Disease: <span id="disease">--</span></h3>
+<h3>Pesticide: <span id="pesticide">--</span></h3>
+
+<hr>
+
+<button onclick="send('f',1)">Forward</button><br>
+
+<button onclick="send('l',1)">Left</button>
+<button onclick="send('s',1)">Stop</button>
+<button onclick="send('r',1)">Right</button><br>
+
+<button onclick="send('b',1)">Backward</button>
+
+<h3>Speed</h3>
+<input type="range" min="0" max="255"
+onchange="setSpeed(this.value)">
+
+<script>
+
+const ESP32_IP = "192.168.4.1";
+
+function send(dir,state){
+ fetch(`http://${ESP32_IP}/cmd?dir=${dir}&state=${state}`);
+}
+
+function setSpeed(val){
+ fetch(`http://${ESP32_IP}/speed?value=${val}`);
+}
+
+setInterval(()=>{
+ fetch(`http://${ESP32_IP}/data`)
+ .then(r=>r.json())
+ .then(d=>{
+   battery.innerHTML=d.battery;
+   disease.innerHTML=d.disease;
+   pesticide.innerHTML=d.pesticide;
+ });
+},2000);
+
+</script>
+
+</body>
+</html>
